@@ -8,7 +8,7 @@ repository = "https://github.com/mrkstwrt/zed-ledger"
 
 [grammars.ledger]
 repository = "https://github.com/cbarrete/tree-sitter-ledger"
-commit = "96c92d4908a836bf8f661166721c98439f8afb80"
+commit = "d5f3973cfe2d42f98819336ce6334ada75b7696f"
 
 [language_servers.ledger-language-server]
 name = "ledger-language-server"
