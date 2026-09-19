@@ -42,6 +42,18 @@
   "(" @punctuation.bracket
   ")" @punctuation.bracket)
 
+(expression_amount
+  "(" @punctuation.bracket
+  ")" @punctuation.bracket)
+
+(binary_expression_amount
+  [
+    "+"
+    "-"
+    "*"
+    "/"
+  ] @operator)
+
 "include" @keyword.import
 
 [
