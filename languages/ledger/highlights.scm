@@ -26,14 +26,16 @@
 ] @string.special.symbol
 
 (payee) @property
+
 (account) @property
+
 (filename) @link_uri
 
 (code) @number
+
 (code
-    "(" @punctuation.bracket
-    ")" @punctuation.bracket
-)
+  "(" @punctuation.bracket
+  ")" @punctuation.bracket)
 
 "include" @keyword.import
 
