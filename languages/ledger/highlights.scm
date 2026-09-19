@@ -34,6 +34,8 @@
 
 (filename) @link_uri
 
+(status) @operator
+
 (code) @number
 
 (code
