@@ -17,6 +17,9 @@
   (time)
 ] @string.special
 
+(effective_date
+  "=" @punctuation.delimiter)
+
 [
   (check_in)
   (check_out)
