@@ -80,3 +80,26 @@
   "P"
   "Y"
 ] @keyword
+
+(account_subdirective
+  (alias_subdirective) @property
+  (#strip! @property "^\\s+alias\\s"))
+
+(payee_subdirective
+  (alias_subdirective) @property
+  (#strip! @property "^\\s+alias\\s"))
+
+(commodity_subdirective
+  (alias_subdirective) @string.special.symbol
+  (#strip! @string.special.symbol "^\\s+alias\\s"))
+
+(account_subdirective
+  (note_subdirective) @string
+  (#strip! @string "^\\s+note\\s"))
+
+(commodity_subdirective
+  (note_subdirective) @string
+  (#strip! @string "^\\s+note\\s"))
+
+((tag_directive) @tag
+  (#strip! @tag "^tag\\s"))
