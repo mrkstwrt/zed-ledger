@@ -3,3 +3,12 @@ grammar = "ledger"
 path_suffixes = ["journal", "ledger", "ldg", "ldgr"]
 # See https://www.ledger-cli.org/3.0/doc/ledger3.html#Commenting-on-your-Journal
 line_comments = ["; ", "# ", "% ", "| ", "* "]
+autoclose_before = "])"
+brackets = [
+    { start = "[", end = "]", close = true, newline = false },
+    { start = "(", end = ")", close = true, newline = false },
+    { start = "\"", end = "\"", close = true, newline = false, not_in = [
+        "comment",
+        "string",
+    ] },
+]
