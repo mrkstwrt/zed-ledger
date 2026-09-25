@@ -109,37 +109,50 @@ impl zed::Extension for LedgerExtension {
         worktree: &zed::Worktree,
     ) -> zed::Result<zed::Command> {
         #[allow(dead_code)]
+        #[derive(PartialEq)]
         enum Binary {
             // Helpful for testing local builds of the language server.
-            // false = release build, true = debug build (w/ addl logging)
-            Local(bool),
+            LocalDebug,
+            LocalRelease,
 
             Release,
         }
         let build = Binary::Release;
 
-        let command = if let Binary::Local(debug) = build {
-            let home = worktree
-                .shell_env()
-                .iter()
-                .filter_map(|env| match env.0.as_str() {
-                    "HOME" => Some(env.1.clone()),
-                    _ => None,
-                })
-                .nth(0)
-                .ok_or("couldn't find $HOME in env")?;
-            format!(
-                "{home}/src/ledger-language-server/target/{debug}/ledger-language-server",
-                debug = if debug { "debug" } else { "release" }
-            )
-        } else {
-            self.language_server_binary_path(language_server_id)?
+        let command = {
+            let channel = match build {
+                Binary::LocalDebug => "debug",
+                Binary::LocalRelease => "release",
+                Binary::Release => "", // n/a
+            };
+
+            match build {
+                Binary::LocalDebug | Binary::LocalRelease => {
+                    let home = worktree
+                        .shell_env()
+                        .iter()
+                        .filter_map(|env| match env.0.as_str() {
+                            "HOME" => Some(env.1.clone()),
+                            _ => None,
+                        })
+                        .nth(0)
+                        .ok_or("couldn't find $HOME in env")?;
+                    format!(
+                        "{home}/src/ledger-language-server/target/{channel}/ledger-language-server",
+                    )
+                }
+                Binary::Release => self.language_server_binary_path(language_server_id)?,
+            }
         };
 
         Ok(zed::Command {
             command,
             args: vec!["lsp".to_string()],
-            env: Vec::new(),
+            env: if Binary::LocalDebug == build {
+                vec![("RUST_LOG".to_string(), "debug".to_string())]
+            } else {
+                Vec::new()
+            },
         })
     }
 }
