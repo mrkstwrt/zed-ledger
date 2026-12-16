@@ -1,0 +1,43 @@
+name: Release
+
+# Push a tag matching the version in extension.toml (e.g. v0.3.0) to publish:
+# this creates a GitHub release and opens a PR against zed-industries/extensions
+# from the mrkstwrt/extensions fork.
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Release Zed extension
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check tag matches extension.toml version
+        run: |
+          tag_version="${GITHUB_REF_NAME#v}"
+          toml_version="$(sed -n 's/^version = "\(.*\)"$/\1/p' extension.toml)"
+          if [ "$tag_version" != "$toml_version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match extension.toml version $toml_version"
+            exit 1
+          fi
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes --title "$GITHUB_REF_NAME"
+
+      - name: Open PR against zed-industries/extensions
+        uses: huacnlee/zed-extension-action@8cd592a0d24e1e41157740f1a529aeabddc88a1b # v2.0.0
+        with:
+          extension-name: ledger
+          push-to: mrkstwrt/extensions
+        env:
+          # Classic PAT with "repo" and "workflow" scopes
+          COMMITTER_TOKEN: ${{ secrets.COMMITTER_TOKEN }}
